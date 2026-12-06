@@ -23,9 +23,102 @@ const ROOMS_FILE = path.join(DATA_DIR, 'rooms.json');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
-app.use('/uploads', express.static(UPLOADS_DIR, { dotfiles: 'allow' }));
+app.use('/uploads', (req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (/\.(html?|svg|js|mjs|xml)$/i.test(req.path)) {
+    res.setHeader('Content-Disposition', 'attachment');
+  }
+  next();
+}, express.static(UPLOADS_DIR, { dotfiles: 'allow' }));
+
+// --- SECURITY: In-Memory Rate Limiter, Captcha & Human Tokens ---
+const rateLimits = new Map();
+function createRateLimiter(maxRequests, windowMs, errorMessage) {
+  return (req, res, next) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const key = `${req.route?.path || req.path}:${ip}`;
+    const now = Date.now();
+    const record = rateLimits.get(key);
+
+    if (!record || record.resetAt <= now) {
+      rateLimits.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    if (record.count >= maxRequests) {
+      return res.status(429).json({ error: errorMessage });
+    }
+    record.count += 1;
+    next();
+  };
+}
+
+const captchaStore = new Map(); // captchaId -> { answer, expiresAt }
+const humanTokens = new Map();  // token -> expiresAt
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of rateLimits.entries()) if (v.resetAt <= now) rateLimits.delete(k);
+  for (const [k, v] of captchaStore.entries()) if (v.expiresAt <= now) captchaStore.delete(k);
+  for (const [k, v] of humanTokens.entries()) if (v.expiresAt <= now) humanTokens.delete(k);
+}, 60000);
+
+function generateSvgCaptcha() {
+  const a = Math.floor(Math.random() * 9) + 1;
+  const b = Math.floor(Math.random() * 9) + 1;
+  const answer = String(a + b);
+  const label = `${a} + ${b} = ?`;
+  const id = crypto.randomBytes(12).toString('hex');
+  captchaStore.set(id, { answer, expiresAt: Date.now() + 5 * 60 * 1000 });
+
+  // Distractor lines & slight rotations so simple bots cannot easily parse
+  const lines = Array.from({ length: 5 }, () => {
+    const x1 = Math.floor(Math.random() * 160);
+    const y1 = Math.floor(Math.random() * 52);
+    const x2 = Math.floor(Math.random() * 160);
+    const y2 = Math.floor(Math.random() * 52);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#93C5FD" stroke-width="1.5" opacity="0.65"/>`;
+  }).join('');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="52" viewBox="0 0 160 52">
+    <rect width="160" height="52" rx="10" fill="#EFF6FF"/>
+    ${lines}
+    <text x="80" y="34" text-anchor="middle" font-family="monospace" font-size="22" font-weight="bold" fill="#1E40AF" transform="rotate(${Math.floor(Math.random() * 7) - 3}, 80, 26)">${label}</text>
+  </svg>`;
+
+  return { id, svg };
+}
+
+function issueHumanToken() {
+  const token = crypto.randomBytes(20).toString('hex');
+  humanTokens.set(token, { expiresAt: Date.now() + 60 * 60 * 1000 }); // 1 hour
+  return token;
+}
+
+function isValidHuman(req) {
+  const token = req.headers['x-human-token'] || '';
+  const rec = humanTokens.get(token);
+  return Boolean(rec && rec.expiresAt > Date.now());
+}
+
+function verifyCaptchaAnswer(captchaId, answer) {
+  if (!captchaId || answer === undefined) return false;
+  const rec = captchaStore.get(captchaId);
+  if (!rec || rec.expiresAt <= Date.now()) return false;
+  captchaStore.delete(captchaId); // one-time use
+  return String(answer).trim() === rec.answer;
+}
+
+function requireHuman(req, res, next) {
+  if (isValidHuman(req)) return next();
+  return res.status(403).json({
+    error: 'Botlardan himoya: Captcha tekshiruvidan o‘ting',
+    requiresCaptcha: true
+  });
+}
 
 function getLocalIp() {
   const interfaces = os.networkInterfaces();
@@ -195,8 +288,44 @@ app.get('/api/info', (req, res) => {
   });
 });
 
-app.post('/api/rooms', (req, res) => {
-  const { name, retentionHours = 24, privacyMode = 'public', pin = '' } = req.body || {};
+app.get('/api/captcha', createRateLimiter(30, 60000, 'Juda ko‘p so‘rov'), (req, res) => {
+  res.json(generateSvgCaptcha());
+});
+
+app.post('/api/captcha/verify', createRateLimiter(20, 60000, 'Juda ko‘p urinish'), (req, res) => {
+  const { captchaId, answer, hp } = req.body || {};
+  if (hp) return res.status(400).json({ error: 'Bot aniqlandi' });
+
+  if (!verifyCaptchaAnswer(captchaId, answer)) {
+    return res.status(400).json({ error: 'Captcha javobi noto‘g‘ri yoki eskirgan' });
+  }
+  const humanToken = issueHumanToken();
+  res.json({ humanToken });
+});
+
+app.post('/api/rooms', createRateLimiter(6, 60000, '1 daqiqada 6 tadan ortiq xona ochish mumkin emas'), (req, res) => {
+  const { name, retentionHours = 24, privacyMode = 'public', pin = '', captchaId, captchaAnswer, hp } = req.body || {};
+  if (hp) return res.status(400).json({ error: 'Bot aniqlandi' });
+
+  let humanToken = req.headers['x-human-token'] || '';
+  if (!isValidHuman(req)) {
+    if (!verifyCaptchaAnswer(captchaId, captchaAnswer)) {
+      return res.status(403).json({ error: 'Captcha javobi noto‘g‘ri', requiresCaptcha: true });
+    }
+    humanToken = issueHumanToken();
+  }
+
+  // Enforce max 500 rooms limit to protect memory/disk
+  const roomCodes = Object.keys(rooms);
+  if (roomCodes.length >= 500) {
+    roomCodes.sort((a, b) => (rooms[a].createdAt || 0) - (rooms[b].createdAt || 0));
+    const oldestCode = roomCodes[0];
+    for (const m of rooms[oldestCode].messages || []) {
+      if (m.file?.filename) deleteFileIfExists(m.file.filename);
+    }
+    delete rooms[oldestCode];
+  }
+
   const code = generateRoomCode();
   const ownerToken = crypto.randomBytes(16).toString('hex');
 
@@ -219,6 +348,7 @@ app.post('/api/rooms', (req, res) => {
     code,
     name: rooms[code].name,
     ownerToken,
+    humanToken,
     settings: {
       retentionHours: rooms[code].settings.retentionHours,
       privacyMode: rooms[code].settings.privacyMode,
@@ -228,7 +358,7 @@ app.post('/api/rooms', (req, res) => {
   });
 });
 
-app.get('/api/rooms/:code', (req, res) => {
+app.get('/api/rooms/:code', createRateLimiter(40, 60000, 'Juda ko‘p urinish, biroz kuting'), (req, res) => {
   const code = req.params.code.toUpperCase();
   const room = rooms[code];
   if (!room) {
@@ -332,7 +462,7 @@ app.delete('/api/rooms/:code', (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/rooms/:code/text', (req, res) => {
+app.post('/api/rooms/:code/text', createRateLimiter(30, 60000, 'Juda tez xabar yuboryapsiz, biroz kuting'), requireHuman, (req, res) => {
   const code = req.params.code.toUpperCase();
   const room = rooms[code];
   if (!room) return res.status(404).json({ error: 'Xona topilmadi' });
@@ -369,7 +499,7 @@ app.post('/api/rooms/:code/text', (req, res) => {
   res.json({ message });
 });
 
-app.post('/api/rooms/:code/upload', upload.array('files', 10), (req, res) => {
+app.post('/api/rooms/:code/upload', createRateLimiter(15, 60000, '1 daqiqada juda ko‘p fayl yuklandi'), requireHuman, upload.array('files', 10), (req, res) => {
   const code = req.params.code.toUpperCase();
   const room = rooms[code];
   if (!room) return res.status(404).json({ error: 'Xona topilmadi' });

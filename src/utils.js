@@ -33,6 +33,14 @@ export function getOwnerToken(code) {
   return localStorage.getItem(`tezdrop_owner_${code.toUpperCase()}`) || '';
 }
 
+export function getHumanToken() {
+  return localStorage.getItem('tezdrop_human_token') || '';
+}
+
+export function setHumanToken(token) {
+  if (token) localStorage.setItem('tezdrop_human_token', token);
+}
+
 export function setOwnerToken(code, token) {
   localStorage.setItem(`tezdrop_owner_${code.toUpperCase()}`, token);
 }

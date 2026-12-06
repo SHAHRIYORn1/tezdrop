@@ -6,10 +6,10 @@ import {
   ArrowLeft, QrCode, Settings, Volume2, VolumeX, Copy, Check,
   Download, Trash2, Send, Paperclip, Code2, Flame, Lock, Unlock,
   Shield, Clock, X, FileText, Image as ImageIcon, UploadCloud,
-  Printer, Eye, Users, Archive, CheckCircle2, Sun, Moon
+  Printer, Eye, Users, Archive, CheckCircle2, Sun, Moon, RefreshCw
 } from 'lucide-react';
 import {
-  getClientId, getSenderName, setSenderName, getOwnerToken,
+  getClientId, getSenderName, setSenderName, getOwnerToken, getHumanToken, setHumanToken,
   saveRecentRoom, formatBytes, formatTime, formatRemaining, playNotificationSound
 } from '../utils';
 
@@ -48,6 +48,9 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
   const [copiedId, setCopiedId] = useState(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [toast, setToast] = useState('');
+  const [captchaModal, setCaptchaModal] = useState(null); // { id, svg }
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captchaError, setCaptchaError] = useState('');
 
   const [editName, setEditName] = useState('');
   const [editRetention, setEditRetention] = useState(24);
@@ -160,6 +163,37 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
     setSenderName(val);
   };
 
+  const openCaptchaModal = useCallback(async () => {
+    try {
+      const r = await fetch('/api/captcha');
+      const d = await r.json();
+      setCaptchaModal(d);
+      setCaptchaAnswer('');
+      setCaptchaError('');
+    } catch {
+      showToast('Captcha yuklashda xatolik');
+    }
+  }, [showToast]);
+
+  const handleVerifyCaptcha = async (e) => {
+    e.preventDefault();
+    if (!captchaModal) return;
+    const res = await fetch('/api/captcha/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ captchaId: captchaModal.id, answer: captchaAnswer })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setCaptchaError(data.error || 'Noto‘g‘ri javob');
+      openCaptchaModal();
+      return;
+    }
+    setHumanToken(data.humanToken);
+    setCaptchaModal(null);
+    showToast('Tasdiqlandi! Endi yuborishingiz mumkin');
+  };
+
   const handleSendText = async (e) => {
     e?.preventDefault();
     if (!text.trim()) return;
@@ -168,7 +202,8 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-owner-token': ownerToken
+          'x-owner-token': ownerToken,
+          'x-human-token': getHumanToken()
         },
         body: JSON.stringify({
           text,
@@ -179,6 +214,10 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
         })
       });
       const data = await res.json();
+      if (res.status === 403 && data.requiresCaptcha) {
+        openCaptchaModal();
+        return;
+      }
       if (!res.ok) {
         showToast(data.error || 'Xabar yuborishda xatolik');
         return;
@@ -210,6 +249,10 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
     if (ownerToken) {
       xhr.setRequestHeader('x-owner-token', ownerToken);
     }
+    const hToken = getHumanToken();
+    if (hToken) {
+      xhr.setRequestHeader('x-human-token', hToken);
+    }
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
@@ -230,6 +273,10 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
       } else {
         try {
           const err = JSON.parse(xhr.responseText);
+          if (xhr.status === 403 && err.requiresCaptcha) {
+            openCaptchaModal();
+            return;
+          }
           showToast(err.error || 'Fayl yuklashda xatolik');
         } catch {
           showToast('Fayl yuklashda xatolik');
@@ -1194,6 +1241,63 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                 Tasdiqlash
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Captcha Verification Modal for Guests */}
+      {captchaModal && (
+        <div className="fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-xl relative">
+            <button
+              onClick={() => setCaptchaModal(null)}
+              aria-label="Yopish"
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <Shield className="w-5 h-5 text-blue-600" /> Botlardan himoya
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+              Fayl yoki xabar yuborish uchun odam ekanligingizni tasdiqlang (1 soat amal qiladi).
+            </p>
+            {captchaError && (
+              <div className="mb-3 p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-medium">
+                {captchaError}
+              </div>
+            )}
+            <form onSubmit={handleVerifyCaptcha} className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className="rounded-xl overflow-hidden border border-blue-200 dark:border-blue-800"
+                  dangerouslySetInnerHTML={{ __html: captchaModal.svg }}
+                />
+                <button
+                  type="button"
+                  onClick={openCaptchaModal}
+                  className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 cursor-pointer"
+                  title="Yangilash"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+              </div>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={captchaAnswer}
+                onChange={(e) => setCaptchaAnswer(e.target.value)}
+                placeholder="Javobni kiriting..."
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:border-blue-600 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer"
+              >
+                Tasdiqlash
+              </button>
+            </form>
           </div>
         </div>
       )}

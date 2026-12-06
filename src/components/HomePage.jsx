@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import {
   Zap, Printer, Users, Cloud, ArrowRight, Lock, Clock,
   ShieldCheck, QrCode, History, PlusCircle, LogIn, BookOpen,
-  Trash2, CheckCircle2, Sun, Moon, Send, Instagram, Github, Youtube
+  Trash2, CheckCircle2, Sun, Moon, Send, Instagram, Github, Youtube, RefreshCw
 } from 'lucide-react';
-import { getRecentRooms, getOwnerToken, setOwnerToken, saveRecentRoom } from '../utils';
+import { getRecentRooms, getOwnerToken, setOwnerToken, saveRecentRoom, getHumanToken, setHumanToken } from '../utils';
 
 export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
   const [activeTab, setActiveTab] = useState('join'); // 'join' | 'create' | 'rooms' | 'guide'
@@ -17,9 +17,24 @@ export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
   const [error, setError] = useState('');
   const [recentRooms, setRecentRooms] = useState([]);
   const [confirmRoom, setConfirmRoom] = useState(null);
+  const [captcha, setCaptcha] = useState(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+
+  const loadCaptcha = async () => {
+    try {
+      const r = await fetch('/api/captcha');
+      const d = await r.json();
+      setCaptcha(d);
+      setCaptchaAnswer('');
+    } catch {}
+  };
 
   useEffect(() => {
     setRecentRooms(getRecentRooms());
+    if (activeTab === 'create') {
+      loadCaptcha();
+    }
   }, [activeTab]);
 
   const applyPreset = (preset) => {
@@ -45,17 +60,27 @@ export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
     try {
       const res = await fetch('/api/rooms', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-human-token': getHumanToken()
+        },
         body: JSON.stringify({
           name: roomName,
           retentionHours,
           privacyMode,
-          pin
+          pin,
+          captchaId: captcha?.id,
+          captchaAnswer,
+          hp: honeypot
         })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Xatolik yuz berdi');
+      if (!res.ok) {
+        if (data.requiresCaptcha) loadCaptcha();
+        throw new Error(data.error || 'Xatolik yuz berdi');
+      }
 
+      if (data.humanToken) setHumanToken(data.humanToken);
       setOwnerToken(data.code, data.ownerToken);
       saveRecentRoom({ code: data.code, name: data.name, isOwner: true });
       onEnterRoom(data.code);
@@ -448,6 +473,50 @@ export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
                       className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-blue-600 focus:bg-white dark:focus:bg-slate-950 focus:outline-none text-sm text-slate-900 dark:text-white"
                     />
                   </div>
+
+                  {/* Hidden Honeypot against automated bots */}
+                  <input
+                    type="text"
+                    name="website"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    className="hidden"
+                    aria-hidden="true"
+                  />
+
+                  {/* Server-Verified Captcha */}
+                  {captcha && (
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Botlardan himoya (Captcha)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={loadCaptcha}
+                          className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" /> Yangilash
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+                        <div
+                          className="rounded-xl overflow-hidden border border-blue-200 dark:border-blue-800 shrink-0"
+                          dangerouslySetInnerHTML={{ __html: captcha.svg }}
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={captchaAnswer}
+                          onChange={(e) => setCaptchaAnswer(e.target.value)}
+                          placeholder="Javobni yozing..."
+                          className="flex-1 min-w-[140px] px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-blue-600 focus:outline-none text-sm font-semibold text-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <button
                     type="submit"
