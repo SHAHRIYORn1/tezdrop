@@ -1016,11 +1016,11 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Telefondan skaner qilib fayl tashlang</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border-2 border-slate-200 inline-block">
+              <div className="p-4 rounded-2xl bg-white border-2 border-slate-200 dark:border-slate-700 inline-block">
                 <QRCodeSVG value={roomUrl} size={180} />
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 break-all">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300 break-all">
                 {roomUrl}
               </div>
 
@@ -1032,9 +1032,9 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                     showToast('Havola nusxalandi');
                     setTimeout(() => setCopiedUrl(false), 2000);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer no-print"
+                  className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer no-print"
                 >
-                  {copiedUrl ? <Check className="w-4 h-4 text-blue-600" /> : <Copy className="w-4 h-4" />}
+                  {copiedUrl ? <Check className="w-4 h-4 text-blue-600 dark:text-blue-400" /> : <Copy className="w-4 h-4" />}
                   {copiedUrl ? 'Havola nusxalandi!' : 'Havolani nusxalash'}
                 </button>
                 <button
@@ -1046,20 +1046,20 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-slate-200 space-y-2 text-xs text-slate-500 no-print">
+            <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs text-slate-500 dark:text-slate-400 no-print">
               <div className="flex justify-between">
                 <span>Xona kodi:</span>
-                <span className="font-mono font-bold text-slate-900">{room.code}</span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">{room.code}</span>
               </div>
               <div className="flex justify-between">
                 <span>Rejim:</span>
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-slate-900 dark:text-white">
                   {room.settings.privacyMode === 'dropbox' ? 'Drop-box' : 'Ochiq chat'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Avto-tozalash:</span>
-                <span className="font-semibold text-slate-900">{retentionLabel}</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{retentionLabel}</span>
               </div>
             </div>
           </aside>
