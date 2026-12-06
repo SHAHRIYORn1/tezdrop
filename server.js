@@ -97,7 +97,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({
   storage,
-  limits: { fileSize: 100 * 1024 * 1024 }
+  limits: { fileSize: 500 * 1024 * 1024 }
 });
 
 // Auto-cleanup expired messages every 30 seconds
@@ -132,8 +132,8 @@ setInterval(() => {
   }
 }, 30000);
 
-// Keep total uploads folder under 300MB so server disk never fills up
-const MAX_TOTAL_UPLOAD_BYTES = 300 * 1024 * 1024;
+// Keep total uploads folder under 1GB so server disk never fills up
+const MAX_TOTAL_UPLOAD_BYTES = 1024 * 1024 * 1024;
 function enforceStorageLimit() {
   try {
     const files = fs.readdirSync(UPLOADS_DIR).map(name => {
@@ -523,6 +523,7 @@ if (fs.existsSync(DIST_DIR)) {
   });
 }
 
+server.timeout = 10 * 60 * 1000;
 server.listen(PORT, '0.0.0.0', () => {
   const localIp = getLocalIp();
   console.log(`\n🚀 TezDrop server ishga tushdi!`);

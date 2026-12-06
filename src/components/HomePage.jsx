@@ -199,7 +199,7 @@ export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
         </div>
 
         {/* Mobile Navigation Bar */}
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around bg-slate-50 dark:bg-slate-900 overflow-x-auto">
+        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 grid grid-cols-2 gap-1.5 bg-slate-50 dark:bg-slate-900">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -210,11 +210,13 @@ export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
                   setError('');
                   setActiveTab(item.id);
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer ${
-                  isActive ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 {item.label}
               </button>
             );
@@ -242,7 +244,7 @@ export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
                 Ro‘yxatdan o‘tishsiz • Real-time almashinuv
               </div>
 
-              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
                 Fayl, matn va kodlarni <span className="text-blue-600 dark:text-blue-400">bir soniyada</span> uzating
               </h1>
 
@@ -270,7 +272,7 @@ export default function HomePage({ onEnterRoom, theme, onToggleTheme }) {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm hover:shadow-md transition">
+              <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-sm hover:shadow-md transition">
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Xonaga Kirish</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
                   6 xonali xona kodini kiriting yoki yangi xona oching.

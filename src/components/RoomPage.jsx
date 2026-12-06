@@ -739,8 +739,8 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                       {msg.type === 'file' && msg.file && (
                         <div className="space-y-2">
                           <div
-                            className={`flex items-center justify-between gap-4 p-3 rounded-xl border ${
-                              isMine ? 'bg-blue-700/50 border-blue-500' : 'bg-slate-50 border-slate-200'
+                            className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl border ${
+                              isMine ? 'bg-blue-700/50 border-blue-500' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
@@ -1022,7 +1022,7 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
       {/* Mobile QR Code Modal (OWNER ONLY) */}
       {showQrModal && room.isOwner && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-sm w-full text-center relative shadow-xl">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 max-w-sm w-full text-center relative shadow-xl max-h-[90dvh] overflow-y-auto">
             <button
               onClick={() => setShowQrModal(false)}
               aria-label="Yopish"
