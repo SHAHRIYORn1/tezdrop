@@ -1,8 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import HomePage from './components/HomePage';
 import RoomPage from './components/RoomPage';
+import { getTheme, applyTheme } from './utils';
 
 export default function App() {
+  const [theme, setTheme] = useState(() => {
+    const t = getTheme();
+    applyTheme(t);
+    return t;
+  });
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    applyTheme(next);
+  };
+
   const [activeRoom, setActiveRoom] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('room')?.toUpperCase() || '';
@@ -33,8 +46,8 @@ export default function App() {
   };
 
   if (activeRoom) {
-    return <RoomPage code={activeRoom} onBack={goHome} />;
+    return <RoomPage code={activeRoom} onBack={goHome} theme={theme} onToggleTheme={toggleTheme} />;
   }
 
-  return <HomePage onEnterRoom={enterRoom} />;
+  return <HomePage onEnterRoom={enterRoom} theme={theme} onToggleTheme={toggleTheme} />;
 }

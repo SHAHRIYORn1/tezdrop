@@ -1,3 +1,16 @@
+export function getTheme() {
+  return localStorage.getItem('tezdrop_theme') || 'light';
+}
+
+export function applyTheme(theme) {
+  localStorage.setItem('tezdrop_theme', theme);
+  if (theme === 'dark') {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+}
+
 // Client & Owner local storage helpers
 export function getClientId() {
   let id = localStorage.getItem('tezdrop_client_id');

@@ -6,14 +6,14 @@ import {
   ArrowLeft, QrCode, Settings, Volume2, VolumeX, Copy, Check,
   Download, Trash2, Send, Paperclip, Code2, Flame, Lock, Unlock,
   Shield, Clock, X, FileText, Image as ImageIcon, UploadCloud,
-  Printer, Eye, Users, Archive, CheckCircle2
+  Printer, Eye, Users, Archive, CheckCircle2, Sun, Moon
 } from 'lucide-react';
 import {
   getClientId, getSenderName, setSenderName, getOwnerToken,
   saveRecentRoom, formatBytes, formatTime, formatRemaining, playNotificationSound
 } from '../utils';
 
-export default function RoomPage({ code, onBack }) {
+export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
   const clientId = useRef(getClientId()).current;
   const ownerToken = useRef(getOwnerToken(code)).current;
   const socketRef = useRef(null);
@@ -463,7 +463,7 @@ export default function RoomPage({ code, onBack }) {
 
   return (
     <div
-      className="h-screen bg-slate-50 text-slate-900 flex flex-col relative overflow-hidden"
+      className="h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col relative overflow-hidden transition-colors duration-200"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -495,12 +495,12 @@ export default function RoomPage({ code, onBack }) {
       )}
 
       {/* Top Navigation / Header (Full Width) */}
-      <header className="border-b border-slate-200 bg-white px-4 sm:px-6 h-16 flex items-center justify-between gap-4 z-20 no-print">
+      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 sm:px-6 h-16 flex items-center justify-between gap-4 z-20 no-print">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={onBack}
             aria-label="Bosh sahifaga qaytish"
-            className="p-2 rounded-xl hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
             title="Bosh sahifaga qaytish"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -508,7 +508,7 @@ export default function RoomPage({ code, onBack }) {
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-bold text-slate-900 truncate text-base sm:text-lg">{room.name}</h1>
+              <h1 className="font-bold text-slate-900 dark:text-white truncate text-base sm:text-lg">{room.name}</h1>
               {room.isOwner && (
                 <>
                   <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
@@ -551,6 +551,15 @@ export default function RoomPage({ code, onBack }) {
           )}
 
           <button
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim'}
+            className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+            title={theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim'}
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-blue-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
+          </button>
+
+          <button
             onClick={() => setSoundEnabled(!soundEnabled)}
             aria-label={soundEnabled ? 'Ovozni o‘chirish' : 'Ovozni yoqish'}
             className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
@@ -583,7 +592,7 @@ export default function RoomPage({ code, onBack }) {
       {/* Main Wide 2-Column Workspace */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left/Center: Chat Feed + Composer */}
-        <div className="flex-1 flex flex-col min-w-0 bg-slate-50">
+        <div className="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-slate-950">
           {room.settings.privacyMode === 'dropbox' && (
             <div className="bg-blue-50 border-b border-blue-200 px-4 py-2 text-xs text-blue-800 text-center flex items-center justify-center gap-2 no-print">
               <Shield className="w-4 h-4 text-blue-600 shrink-0" />
@@ -827,7 +836,7 @@ export default function RoomPage({ code, onBack }) {
           </main>
 
           {/* Bottom Composer */}
-          <footer className="border-t border-slate-200 bg-white px-4 sm:px-8 py-4 z-20 no-print">
+          <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-8 py-4 z-20 no-print">
             <div className="space-y-2.5">
               {/* Upload Progress Bar */}
               {uploading && (
@@ -950,11 +959,11 @@ export default function RoomPage({ code, onBack }) {
 
         {/* Right Desktop Sidebar: Permanent QR & Room Info (OWNER ONLY) */}
         {room.isOwner && (
-          <aside className="hidden lg:flex w-80 border-l border-slate-200 bg-white flex-col p-6 justify-between overflow-y-auto">
+          <aside className="hidden lg:flex w-80 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex-col p-6 justify-between overflow-y-auto">
             <div className="space-y-6 text-center">
               <div>
-                <h2 className="font-bold text-slate-900 text-lg">Tezkor Ulanish</h2>
-                <p className="text-xs text-slate-500 mt-1">Telefondan skaner qilib fayl tashlang</p>
+                <h2 className="font-bold text-slate-900 dark:text-white text-lg">Tezkor Ulanish</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Telefondan skaner qilib fayl tashlang</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-white border-2 border-slate-200 inline-block">
