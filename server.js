@@ -132,6 +132,31 @@ setInterval(() => {
   }
 }, 30000);
 
+// Keep total uploads folder under 300MB so server disk never fills up
+const MAX_TOTAL_UPLOAD_BYTES = 300 * 1024 * 1024;
+function enforceStorageLimit() {
+  try {
+    const files = fs.readdirSync(UPLOADS_DIR).map(name => {
+      const full = path.join(UPLOADS_DIR, name);
+      const st = fs.statSync(full);
+      return { name, full, size: st.size, mtime: st.mtimeMs };
+    });
+    let totalSize = files.reduce((acc, f) => acc + f.size, 0);
+    if (totalSize <= MAX_TOTAL_UPLOAD_BYTES) return;
+
+    files.sort((a, b) => a.mtime - b.mtime); // oldest first
+    for (const f of files) {
+      if (totalSize <= MAX_TOTAL_UPLOAD_BYTES) break;
+      try {
+        fs.unlinkSync(f.full);
+        totalSize -= f.size;
+      } catch {}
+    }
+  } catch (e) {
+    console.error('Storage limit check error:', e);
+  }
+}
+
 // Strict privacy filtering on server
 function getVisibleMessages(room, ownerToken, clientId) {
   const isOwner = Boolean(ownerToken && ownerToken === room.ownerToken);
@@ -391,6 +416,7 @@ app.post('/api/rooms/:code/upload', upload.array('files', 10), (req, res) => {
   }
 
   saveRooms();
+  enforceStorageLimit();
   res.json({ messages: createdMessages });
 });
 

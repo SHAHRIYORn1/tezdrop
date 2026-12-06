@@ -463,7 +463,7 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
 
   return (
     <div
-      className="h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col relative overflow-hidden transition-colors duration-200"
+      className="h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col relative overflow-hidden transition-colors duration-200"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -494,58 +494,58 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
         </div>
       )}
 
-      {/* Top Navigation / Header (Full Width) */}
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 sm:px-6 h-16 flex items-center justify-between gap-4 z-20 no-print">
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Top Navigation / Header (Full Width, Mobile-First) */}
+      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-2.5 sm:px-6 min-h-14 sm:h-16 py-2 flex items-center justify-between gap-2 z-20 no-print">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
           <button
             onClick={onBack}
             aria-label="Bosh sahifaga qaytish"
-            className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shrink-0 cursor-pointer"
             title="Bosh sahifaga qaytish"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="font-bold text-slate-900 dark:text-white truncate text-base sm:text-lg">{room.name}</h1>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <h1 className="font-bold text-slate-900 dark:text-white truncate text-sm sm:text-lg">{room.name}</h1>
               {room.isOwner && (
                 <>
-                  <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="font-mono text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">
                     {room.code}
                   </span>
-                  <span className="hidden sm:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-600 text-white">
+                  <span className="hidden md:inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-600 text-white shrink-0">
                     Xona egasi
                   </span>
                 </>
               )}
             </div>
-            <div className="flex items-center gap-4 text-xs text-slate-500 mt-0.5">
+            <div className="flex items-center gap-2.5 sm:gap-4 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 whitespace-nowrap overflow-hidden">
               {room.isOwner && (
-                <span className="flex items-center gap-1 text-blue-600 font-medium">
+                <span className="flex items-center gap-1 text-blue-600 dark:text-blue-400 font-medium shrink-0">
                   <Users className="w-3.5 h-3.5" /> {onlineCount} onlayn
                 </span>
               )}
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1 shrink-0">
                 <Shield className="w-3.5 h-3.5" />
-                {room.settings.privacyMode === 'dropbox' ? 'Drop-box (Faqat egasi)' : 'Ochiq chat'}
+                {room.settings.privacyMode === 'dropbox' ? 'Drop-box' : 'Ochiq chat'}
               </span>
-              <span className="hidden sm:flex items-center gap-1">
+              <span className="hidden sm:flex items-center gap-1 shrink-0">
                 <Clock className="w-3.5 h-3.5" /> Tozalash: {retentionLabel}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {fileCount >= 2 && (
             <button
               onClick={handleDownloadAllZip}
               disabled={zipping}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-blue-50 text-slate-700 dark:text-slate-200 hover:text-blue-600 border border-slate-200 dark:border-slate-800 text-xs font-semibold transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
               title="Barcha fayllarni ZIP arxiv qilib yuklash"
             >
-              <Archive className="w-4 h-4" />
+              <Archive className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">{zipping ? 'Yig‘ilmoqda...' : 'ZIP yuklash'}</span>
             </button>
           )}
@@ -553,7 +553,7 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
           <button
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim'}
-            className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer shrink-0"
             title={theme === 'dark' ? 'Kunduzgi rejim' : 'Tungi rejim'}
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 text-blue-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
@@ -562,26 +562,29 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
             aria-label={soundEnabled ? 'Ovozni o‘chirish' : 'Ovozni yoqish'}
-            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+            className="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer shrink-0"
             title={soundEnabled ? 'Ovozni o‘chirish' : 'Ovozni yoqish'}
           >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-blue-600" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+            {soundEnabled ? <Volume2 className="w-4 h-4 text-blue-600 dark:text-blue-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
           </button>
 
           {room.isOwner && (
             <>
               <button
                 onClick={() => setShowQrModal(true)}
-                className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer"
+                aria-label="QR-kod"
+                className="lg:hidden flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <QrCode className="w-4 h-4" /> QR-kod
+                <QrCode className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">QR-kod</span>
               </button>
 
               <button
                 onClick={() => setShowSettingsModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer"
+                aria-label="Sozlamalar"
+                className="flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Sozlamalar</span>
               </button>
             </>
@@ -836,7 +839,7 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
           </main>
 
           {/* Bottom Composer */}
-          <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-8 py-4 z-20 no-print">
+          <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 sm:px-8 py-3 sm:py-4 z-20 no-print">
             <div className="space-y-2.5">
               {/* Upload Progress Bar */}
               {uploading && (
@@ -861,25 +864,25 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
               ) : (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="text-slate-500 font-medium">Ismingiz:</span>
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <span className="text-slate-500 dark:text-slate-400 font-medium">Ism:</span>
                       <input
                         type="text"
                         value={senderName}
                         onChange={(e) => handleNameChange(e.target.value)}
-                        placeholder="Masalan: Ali"
-                        className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-slate-900 w-36 sm:w-44"
+                        placeholder="Ali"
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-blue-600 focus:bg-white dark:focus:bg-slate-950 focus:outline-none text-slate-900 dark:text-white w-28 sm:w-44"
                       />
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
                       <button
                         type="button"
                         onClick={() => setIsCodeMode(!isCodeMode)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-medium transition cursor-pointer ${
+                        className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium whitespace-nowrap transition cursor-pointer ${
                           isCodeMode
                             ? 'bg-blue-600 border-blue-600 text-white'
-                            : 'bg-white border-slate-300 text-slate-600 hover:border-blue-600 hover:text-blue-600'
+                            : 'bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-600 hover:text-blue-600'
                         }`}
                       >
                         <Code2 className="w-3.5 h-3.5" /> Kod
@@ -888,10 +891,10 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                       <button
                         type="button"
                         onClick={() => setBurnAfterRead(!burnAfterRead)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-medium transition cursor-pointer ${
+                        className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium whitespace-nowrap transition cursor-pointer ${
                           burnAfterRead
                             ? 'bg-blue-600 border-blue-600 text-white'
-                            : 'bg-white border-slate-300 text-slate-600 hover:border-blue-600 hover:text-blue-600'
+                            : 'bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-600 hover:text-blue-600'
                         }`}
                         title="O‘qilgandan yoki yuklangandan keyin avtomatik o‘chadi"
                       >
@@ -913,7 +916,7 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                       disabled={uploading}
                       aria-label="Fayl yoki rasm tanlash"
                       onClick={() => fileInputRef.current?.click()}
-                      className="p-3.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200 transition shrink-0 cursor-pointer disabled:opacity-50"
+                      className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 text-slate-700 dark:text-slate-200 hover:text-blue-600 border border-slate-200 dark:border-slate-700 transition shrink-0 cursor-pointer disabled:opacity-50"
                       title="Fayl yoki rasm tanlash"
                     >
                       <Paperclip className="w-5 h-5" />
@@ -935,9 +938,9 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                           ? `Yuklanmoqda (${uploadProgress}%)...`
                           : isCodeMode
                           ? 'Kodni shu yerga tashlang...'
-                          : 'Matn, link yozing yoki Ctrl+V bilan rasm tashlang...'
+                          : 'Matn, link yoki rasm tashlang...'
                       }
-                      className={`flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-sm text-slate-900 placeholder-slate-400 resize-none max-h-32 ${
+                      className={`flex-1 min-h-[44px] px-3.5 py-2.5 leading-snug rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-blue-600 focus:bg-white dark:focus:bg-slate-950 focus:outline-none text-sm text-slate-900 dark:text-white placeholder-slate-400 resize-none max-h-32 ${
                         isCodeMode ? 'font-mono' : ''
                       }`}
                     />
@@ -946,7 +949,7 @@ export default function RoomPage({ code, onBack, theme, onToggleTheme }) {
                       type="submit"
                       aria-label="Yuborish"
                       disabled={!text.trim() || uploading}
-                      className="p-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white transition shrink-0 cursor-pointer"
+                      className="p-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white transition shrink-0 cursor-pointer"
                     >
                       <Send className="w-5 h-5" />
                     </button>
